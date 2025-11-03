@@ -144,6 +144,22 @@ const percentMetricsControl: typeof sharedControls.metrics = {
   validators: [],
 };
 
+const percentageCalculationControl: ControlConfig<'SelectControl'> = {
+  type: 'SelectControl',
+  label: t('Percentage metric calculation'),
+  description: t(
+    'Choose how percentage metrics are calculated: based on the visible rows (Row limit) or the entire dataset (All records).',
+  ),
+  default: 'row_limit',
+  choices: [
+    ['row_limit', t('Row limit')],
+    ['all_records', t('All records')],
+  ],
+  visibility: ({ controls }) =>
+    isAggMode({ controls }) &&
+    Boolean(ensureIsArray(controls?.percent_metrics?.value).length),
+  renderTrigger: true,
+};
 /**
  * Generate comparison column names for a given column.
  */
@@ -297,6 +313,12 @@ const config: ControlPanelConfig = {
           {
             name: 'percent_metrics',
             config: percentMetricsControl,
+          },
+        ],
+        [
+          {
+            name: 'percentage_calculation',
+            config: percentageCalculationControl,
           },
         ],
         ['adhoc_filters'],
