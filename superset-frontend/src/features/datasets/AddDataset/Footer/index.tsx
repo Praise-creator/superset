@@ -17,11 +17,15 @@
  * under the License.
  */
 import { useHistory } from 'react-router-dom';
+import { t, useTheme } from '@superset-ui/core';
 import Button from 'src/components/Button';
-import { t } from '@superset-ui/core';
+import ButtonGroup from 'src/components/ButtonGroup';
+import { Dropdown } from 'src/components/Dropdown';
+import Icons from 'src/components/Icons';
+import { Menu } from 'src/components/Menu';
+import withToasts from 'src/components/MessageToasts/withToasts';
 import { useSingleViewResource } from 'src/views/CRUD/hooks';
 import { logEvent } from 'src/logger/actions';
-import withToasts from 'src/components/MessageToasts/withToasts';
 import {
   LOG_ACTIONS_DATASET_CREATION_EMPTY_CANCELLATION,
   LOG_ACTIONS_DATASET_CREATION_DATABASE_CANCELLATION,
@@ -55,6 +59,7 @@ function Footer({
   datasets,
 }: FooterProps) {
   const history = useHistory();
+  const theme = useTheme();
   const { createResource } = useSingleViewResource<Partial<DatasetObject>>(
     'dataset',
     t('dataset'),
@@ -85,7 +90,7 @@ function Footer({
 
   const tooltipText = t('Select a database table.');
 
-  const onSave = () => {
+  const onSave = (navigateToChart = true) => {
     if (datasetObject) {
       const data = {
         database: datasetObject.db?.id,
@@ -99,30 +104,60 @@ function Footer({
         }
         if (typeof response === 'number') {
           logEvent(LOG_ACTIONS_DATASET_CREATION_SUCCESS, datasetObject);
-          // When a dataset is created the response we get is its ID number
-          history.push(`/chart/add/?dataset=${datasetObject.table_name}`);
+
+          if (navigateToChart) {
+            history.push(`/chart/add/?dataset=${datasetObject.table_name}`);
+          } else {
+            history.push(
+              '/tablemodelview/list/?pageIndex=0&sortColumn=changed_on_delta_humanized&sortOrder=desc',
+            );
+          }
         }
       });
     }
   };
 
   const CREATE_DATASET_TEXT = t('Create dataset and create chart');
+  const CREATE_DATASET_ONLY_TEXT = t('Create dataset');
+
   const disabledCheck =
     !datasetObject?.table_name ||
     !hasColumns ||
     datasets?.includes(datasetObject?.table_name);
 
+  const menu = (
+    <Menu>
+      <Menu.Item key="create-only" onClick={() => onSave(false)}>
+        {CREATE_DATASET_ONLY_TEXT}
+      </Menu.Item>
+    </Menu>
+  );
+
   return (
     <>
       <Button onClick={cancelButtonOnClick}>{t('Cancel')}</Button>
-      <Button
-        buttonStyle="primary"
-        disabled={disabledCheck}
-        tooltip={!datasetObject?.table_name ? tooltipText : undefined}
-        onClick={onSave}
-      >
-        {CREATE_DATASET_TEXT}
-      </Button>
+      <ButtonGroup>
+        <Button
+          buttonStyle="primary"
+          disabled={disabledCheck}
+          tooltip={!datasetObject?.table_name ? tooltipText : undefined}
+          onClick={() => onSave(true)}
+        >
+          {CREATE_DATASET_TEXT}
+        </Button>
+        <Dropdown overlay={menu} trigger={['click']} disabled={disabledCheck}>
+          <Button
+            buttonStyle="primary"
+            disabled={disabledCheck}
+            aria-label="Additional create options"
+          >
+            <Icons.DownOutlined
+              iconSize="xs"
+              iconColor={theme.colors.grayscale.light5}
+            />
+          </Button>
+        </Dropdown>
+      </ButtonGroup>
     </>
   );
 }

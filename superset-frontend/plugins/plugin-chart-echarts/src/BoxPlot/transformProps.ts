@@ -73,6 +73,7 @@ export default function transformProps(
     yAxisTitleMargin,
     yAxisTitlePosition,
     sliceId,
+    zoomable = false,
   } = formData as BoxPlotQueryFormData;
   const refs: Refs = {};
   const colorFn = CategoricalColorNamespace.getScale(colorScheme as string);
@@ -258,6 +259,9 @@ export default function transformProps(
     grid: {
       ...defaultGrid,
       ...chartPadding,
+      bottom: zoomable
+        ? Math.max(chartPadding.bottom || 0,60)
+        : chartPadding.bottom,
     },
     xAxis: {
       type: 'category',
@@ -284,6 +288,42 @@ export default function transformProps(
       },
     },
     series,
+    ...(zoomable && {
+      dataZoom: [
+        {
+          type: 'slider',
+          show: true,
+          xAxisIndex: [0],
+          start: 0,
+          end: 100,
+          bottom: 10,
+          height: 20,
+          borderColor: 'transparent',
+          backgroundColor: '#e2e2e2',
+          handleIcon:
+            'M10.7,11.9H9.3c-4.9,0.3-8.8,4.4-8.8,9.4c0,5,3.9,9.1,8.8,9.4h1.3c4.9-0.3,8.8-4.4,8.8-9.4C19.5,16.3,15.6,12.2,10.7,11.9z',
+          handleSize: '80%',
+          handleStyle: {
+            color: '#fff',
+            shadowBlur: 3,
+            shadowColor: 'rgba(0, 0, 0, 0.6)',
+            shadowOffsetX: 2,
+            shadowOffsetY: 2,
+          },
+          textStyle: {
+            color: '#333',
+          },
+        },
+        {
+          type: 'inside',
+          xAxisIndex: [0],
+          start: 0,
+          end: 100,
+          zoomOnMouseWheel: true,
+          moveOnMouseMove: true,
+        },
+      ],
+    }),
   };
 
   return {
