@@ -443,6 +443,20 @@ export default function VizTypeGallery(props: VizTypeGalleryProps) {
   const [isSearchFocused, setIsSearchFocused] = useState(true);
   const isActivelySearching = isSearchFocused && !!searchInputValue;
 
+  useEffect(() => {
+    // small timeout lets the modal mount / become visible
+    const id = window.setTimeout(() => {
+      const ref = searchInputRef.current as any;
+      if (!ref) return;
+      if (typeof ref.focus === 'function') {
+        ref.focus();
+      } else if (ref.input && typeof ref.input.focus === 'function') {
+        ref.input.focus();
+      }
+    }, 0);
+    return () => window.clearTimeout(id);
+  }, []);
+
   const selectedVizMetadata: ChartMetadata | null = selectedViz
     ? mountedPluginMetadata[selectedViz]
     : null;
