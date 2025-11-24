@@ -157,6 +157,20 @@ const config: ControlPanelConfig = {
             },
           },
         ],
+        [
+          {
+            name: 'zoomable',
+            config: {
+              type: 'CheckboxControl',
+              label: t('Enable Zoom'),
+              renderTrigger: true,
+              default: false,
+              description: t(
+                'Enable interactive zoom and pan functionality. Use mouse wheel to zoom and drag to pan through the chart.',
+              ),
+            },
+          },
+        ],
       ],
     },
   ],

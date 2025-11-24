@@ -144,6 +144,22 @@ const percentMetricsControl: typeof sharedControls.metrics = {
   validators: [],
 };
 
+const percentageCalculationControl: ControlConfig<'SelectControl'> = {
+  type: 'SelectControl',
+  label: t('Percentage metric calculation'),
+  description: t(
+    'Choose how percentage metrics are calculated: based on the visible rows (Row limit) or the entire dataset (All records).',
+  ),
+  default: 'row_limit',
+  choices: [
+    ['row_limit', t('Row limit')],
+    ['all_records', t('All records')],
+  ],
+  visibility: ({ controls }) =>
+    isAggMode({ controls }) &&
+    Boolean(ensureIsArray(controls?.percent_metrics?.value).length),
+  renderTrigger: true,
+};
 /**
  * Generate comparison column names for a given column.
  */
@@ -299,6 +315,12 @@ const config: ControlPanelConfig = {
             config: percentMetricsControl,
           },
         ],
+        [
+          {
+            name: 'percentage_calculation',
+            config: percentageCalculationControl,
+          },
+        ],
         ['adhoc_filters'],
         [
           {
@@ -308,6 +330,28 @@ const config: ControlPanelConfig = {
               resetOnHide: false,
             },
           },
+        ],
+        [
+          {
+            name: 'order_desc',
+            config: {
+              type: 'CheckboxControl',
+              label: t('Sort descending'),
+              default: true,
+              description: t(
+                'If enabled, this control sorts the results/values descending, otherwise it sorts the results ascending.',
+              ),
+              visibility: ({ controls }) =>
+                isAggMode({ controls }) &&
+                Boolean(
+                  controls?.timeseries_limit_metric?.value &&
+                    !isEmpty(controls?.timeseries_limit_metric?.value),
+                ),
+              resetOnHide: false,
+            },
+          },
+        ],
+        [
           {
             name: 'order_by_cols',
             config: {
@@ -359,21 +403,6 @@ const config: ControlPanelConfig = {
               description: t('Rows per page, 0 means no pagination'),
               visibility: ({ controls }: ControlPanelsContainerProps) =>
                 Boolean(controls?.server_pagination?.value),
-            },
-          },
-        ],
-        [
-          {
-            name: 'order_desc',
-            config: {
-              type: 'CheckboxControl',
-              label: t('Sort descending'),
-              default: true,
-              description: t(
-                'If enabled, this control sorts the results/values descending, otherwise it sorts the results ascending.',
-              ),
-              visibility: isAggMode,
-              resetOnHide: false,
             },
           },
         ],
